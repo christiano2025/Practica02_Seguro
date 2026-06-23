@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Panel seguro{% endblock %}
+{% block content %}
+<h1 class="h2">Panel de publicaciones</h1>
+<p>Sesión de <strong>{{ session.username }}</strong></p>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h2 class="h4">Nueva publicación</h2>
+    <form method="post" action="{{ url_for('nueva_publicacion') }}">
+      {{ post_form.hidden_tag() }}
+      {{ post_form.titulo(class="form-control mb-2", maxlength="150", placeholder="Título") }}
+      {{ post_form.contenido(class="form-control mb-2", maxlength="3000", placeholder="Contenido") }}
+      {{ post_form.submit(class="btn btn-success") }}
+    </form>
+  </div>
+</div>
+
+{% for post in publicaciones %}
+  <article class="card mb-3">
+    <div class="card-body">
+      <h2 class="h4">{{ post.titulo }}</h2>
+      <div class="mb-2">{{ post.contenido }}</div>
+      <small class="text-muted">{{ post.username }} · {{ post.creado_en }}</small>
+      {% if post.autor_id == session.user_id %}
+        <form class="mt-2" method="post" action="{{ url_for('eliminar_publicacion', post_id=post.id) }}">
+          {{ delete_form.hidden_tag() }}
+          <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+        </form>
+      {% endif %}
+    </div>
+  </article>
+{% else %}
+  <p>No hay publicaciones.</p>
+{% endfor %}
+{% endblock %}
